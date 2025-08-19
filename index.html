@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Life OS Dashboard</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      color: #333;
+    }
+    
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+    
+    .header {
+      text-align: center;
+      color: white;
+      margin-bottom: 30px;
+    }
+    
+    .header h1 {
+      font-size: 2.5rem;
+      margin-bottom: 8px;
+      font-weight: 700;
+    }
+    
+    .header p {
+      font-size: 1.1rem;
+      opacity: 0.9;
+    }
+    
+    .buttons {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 15px;
+      margin-bottom: 30px;
+    }
+    
+    .btn {
+      background: white;
+      border: none;
+      border-radius: 12px;
+      padding: 18px 24px;
+      font-size: 1.1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+      color: #333;
+    }
+    
+    .btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+    }
+    
+    .btn:active {
+      transform: translateY(0);
+    }
+    
+    .card {
+      background: white;
+      border-radius: 16px;
+      padding: 25px;
+      margin-bottom: 20px;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.12);
+    }
+    
+    .card h2 {
+      font-size: 1.4rem;
+      margin-bottom: 15px;
+      color: #2c3e50;
+      border-bottom: 2px solid #ecf0f1;
+      padding-bottom: 8px;
+    }
+    
+    .info-item {
+      margin: 12px 0;
+      padding: 8px 0;
+      border-bottom: 1px solid #f8f9fa;
+    }
+    
+    .info-item:last-child {
+      border-bottom: none;
+    }
+    
+    .info-item b {
+      color: #34495e;
+      display: inline-block;
+      min-width: 80px;
+    }
+    
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 15px;
+    }
+    
+    th, td {
+      padding: 12px;
+      text-align: left;
+      border-bottom: 1px solid #ecf0f1;
+    }
+    
+    th {
+      background: #f8f9fa;
+      font-weight: 600;
+      color: #2c3e50;
+    }
+    
+    .calendar-link {
+      display: inline-block;
+      margin-top: 15px;
+      padding: 10px 20px;
+      background: #27ae60;
+      color: white;
+      text-decoration: none;
+      border-radius: 8px;
+      font-weight: 500;
+      transition: background 0.3s ease;
+    }
+    
+    .calendar-link:hover {
+      background: #229954;
+    }
+    
+    /* Loading Animation */
+    .loading-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 40px;
+      color: white;
+    }
+    
+    .spinner {
+      width: 50px;
+      height: 50px;
+      border: 4px solid rgba(255,255,255,0.3);
+      border-top: 4px solid white;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+      margin-bottom: 20px;
+    }
+    
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    
+    .loading-text {
+      font-size: 1.2rem;
+      font-weight: 500;
+    }
+    
+    .loading-dots {
+      animation: dots 1.5s steps(5, end) infinite;
+    }
+    
+    @keyframes dots {
+      0%, 20% { color: rgba(255,255,255,0.4); text-shadow: 0.25em 0 0 rgba(255,255,255,0.4), 0.5em 0 0 rgba(255,255,255,0.4); }
+      40% { color: white; text-shadow: 0.25em 0 0 rgba(255,255,255,0.4), 0.5em 0 0 rgba(255,255,255,0.4); }
+      60% { text-shadow: 0.25em 0 0 white, 0.5em 0 0 rgba(255,255,255,0.4); }
+      80%, 100% { text-shadow: 0.25em 0 0 white, 0.5em 0 0 white; }
+    }
+    
+    .error {
+      background: #e74c3c;
+      color: white;
+      padding: 20px;
+      border-radius: 12px;
+      text-align: center;
+      font-weight: 500;
+      margin: 20px 0;
+    }
+    
+    /* Responsive Design */
+    @media (max-width: 768px) {
+      .container { padding: 15px; }
+      .header h1 { font-size: 2rem; }
+      .buttons { grid-template-columns: 1fr; }
+      .card { padding: 20px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>🚀 Life OS</h1>
+      <p>Your AI-powered personal dashboard</p>
+    </div>
+
+    <div class="buttons">
+      <button class="btn" onclick="loadFinance()">💰 Finance</button>
+      <button class="btn" onclick="loadSchedule()">📅 Schedule</button>
+      <button class="btn" onclick="loadJournal()">📓 Journal</button>
+      
+    </div>
+
+    <div id="output"></div>
+  </div>
+
+  <script>
+    const baseUrl = "https://rkritiksharma12.app.n8n.cloud/webhook/";
+
+    function showLoading(message = "Loading") {
+      const output = document.getElementById('output');
+      output.innerHTML = `
+        <div class="loading-container">
+          <div class="spinner"></div>
+          <div class="loading-text">${message}<span class="loading-dots">...</span></div>
+        </div>
+      `;
+    }
+
+    function showError(message) {
+      const output = document.getElementById('output');
+      output.innerHTML = `<div class="error">❌ ${message}</div>`;
+    }
+
+    async function getData(path, payload = null, loadingMsg = "Loading") {
+      showLoading(loadingMsg);
+      try {
+        const res = await fetch(baseUrl + path, {
+          method: payload ? "POST" : "GET",
+          headers: payload ? { "Content-Type": "application/json" } : {},
+          body: payload ? JSON.stringify(payload) : null
+        });
+        if (!res.ok) throw new Error(`Server responded with ${res.status}`);
+        return await res.json();
+      } catch (err) {
+        showError(err.message);
+        return null;
+      }
+    }
+
+    async function loadFinance() {
+      const data = await getData("internal/finance", null, "Getting your finances");
+      if (!data) return;
+      renderFinance(data[0]?.json?.output || data);
+    }
+
+    function renderFinance(output) {
+      try { 
+        output = JSON.parse(output.replace(/```json|```/g,'')); 
+      } catch {}
+      
+      document.getElementById("output").innerHTML = `
+        <div class="card">
+          <h2>💰 Financial Overview</h2>
+          <table>
+            <tr>
+              <th>Account</th>
+              <th>Type</th>
+              <th>Balance</th>
+              <th>Currency</th>
+            </tr>
+            ${output.balance_summary?.map(acc => `
+              <tr>
+                <td>${acc.account_name}</td>
+                <td>${acc.subtype}</td>
+                <td>${acc.current_balance}${acc.limit ? ' / ' + acc.limit : ''}</td>
+                <td>${acc.currency}</td>
+              </tr>
+            `).join('') || '<tr><td colspan="4">No financial data available</td></tr>'}
+          </table>
+        </div>
+      `;
+    }
+
+    async function loadSchedule() {
+      const data = await getData("internal/scheduler", {
+        title: "Investor Meeting",
+        duration_minutes: 60,
+        preferences: { 
+          preferred_days: ["Monday","Wednesday"], 
+          preferred_time_range: "09:00-17:00" 
+        }
+      }, "Scheduling your meeting");
+      
+      if (!data) return;
+      const event = Array.isArray(data) ? data[0] : data;
+      renderSchedule(event);
+    }
+
+    function renderSchedule(event) {
+      const slot = event.proposed_slot || {};
+      const created = event.created_event || {};
+      const formatDate = (d) => d && d !== "N/A" ? new Date(d).toLocaleString() : "N/A";
+      
+      document.getElementById("output").innerHTML = `
+        <div class="card">
+          <h2>📅 Scheduled Meeting</h2>
+          <div class="info-item">
+            <b>Title:</b> ${slot.title || created.summary || "Untitled Meeting"}
+          </div>
+          <div class="info-item">
+            <b>Start:</b> ${formatDate(slot.proposed_start || created.start?.dateTime)}
+          </div>
+          <div class="info-item">
+            <b>End:</b> ${formatDate(slot.proposed_end || created.end?.dateTime)}
+          </div>
+          <div class="info-item">
+            <b>Status:</b> ${created.htmlLink ? "✅ Created" : "📋 Proposed"}
+          </div>
+          ${slot.reasoning ? `
+            <div class="info-item">
+              <b>AI Note:</b> ${slot.reasoning}
+            </div>
+          ` : ''}
+          ${created.htmlLink ? `
+            <a href="${created.htmlLink}" target="_blank" class="calendar-link">
+              🔗 Open in Google Calendar
+            </a>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    async function loadJournal() {
+      const data = await getData("internal/journal", { 
+        note: "Had a good day, closed a big deal!" 
+      }, "Processing your journal entry");
+      
+      if (!data) return;
+      renderJournal(data[0]?.json?.output || data);
+    }
+
+    function renderJournal(output) {
+      try { 
+        output = JSON.parse(output.replace(/```json|```/g,'')); 
+      } catch {}
+      
+      document.getElementById("output").innerHTML = `
+        <div class="card">
+          <h2>📓 Journal Entry</h2>
+          <div class="info-item">
+            <b>Original:</b> ${output.original_entry || "No entry found"}
+          </div>
+          <div class="info-item">
+            <b>AI Enhanced:</b> ${output.ai_expanded_entry || "No enhancement available"}
+          </div>
+          <div class="info-item">
+            <b>Mood:</b> ${output.sentiment || "Unknown"} 
+            ${output.mood_score ? `(${output.mood_score}/10)` : ''}
+          </div>
+        </div>
+      `;
+    }
+
+    async function loadDashboard() {
+      const data = await getData("lifeos/dashboard?auth=demo_key", null, "Loading full dashboard");
+      if (!data) return;
+      
+      document.getElementById("output").innerHTML = `
+        <div class="card">
+          <h2>📊 Complete Dashboard</h2>
+          <pre style="background: #f8f9fa; padding: 15px; border-radius: 8px; overflow-x: auto; font-size: 0.9rem;">${JSON.stringify(data, null, 2)}</pre>
+        </div>
+      `;
+    }
+
+    // Add some initial animation
+    window.addEventListener('load', () => {
+      const buttons = document.querySelectorAll('.btn');
+      buttons.forEach((btn, index) => {
+        btn.style.opacity = '0';
+        btn.style.transform = 'translateY(20px)';
+        setTimeout(() => {
+          btn.style.transition = 'all 0.5s ease';
+          btn.style.opacity = '1';
+          btn.style.transform = 'translateY(0)';
+        }, index * 100);
+      });
+    });
+  </script>
+</body>
+</html>
